@@ -63,7 +63,7 @@ body {
 
 .vertical-sidebar {
     display: flex;
-    inline-size: var(--expanded);
+    width: max-content;
     min-height: 100vh;
     position: sticky;
     top: 0;
