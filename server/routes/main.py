@@ -34,6 +34,5 @@ def admin():
 
 @main_bp.route("/accounts")
 @login_required
-@admin_required
 def accounts():
     return render_template("accounts.html")

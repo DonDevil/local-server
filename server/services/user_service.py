@@ -191,6 +191,49 @@ class UserService:
 
         conn.commit()
         conn.close()
+
+    def get_user_by_id(self, user_id):
+
+        conn = self.get_connection()
+
+        user = conn.execute(
+            """
+            SELECT
+                id,
+                username,
+                email,
+                is_admin,
+                is_active,
+                created_at
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,)
+        ).fetchone()
+
+        conn.close()
+
+        return dict(user) if user else None
+
+    def verify_user_password(self, user_id, password):
+
+        conn = self.get_connection()
+
+        user = conn.execute(
+            """
+            SELECT password_hash
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,)
+        ).fetchone()
+
+        conn.close()
+
+        if not user:
+            return False
+
+        return bcrypt.checkpw(password.encode(), user["password_hash"].encode())
     
     def get_all_users(self):
 

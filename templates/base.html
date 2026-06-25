@@ -18,11 +18,11 @@
                     <label for="sidebar-toggle" class="nav__toggle">
                         <!-- open icon -->
                         <span class="toggle--icons">
-                            <svg width="24" height="24" viewBox="0 0 24 24" class="toggle-svg-icon toggle--open">
+                            <svg width="24" height="24" viewBox="0 0 24 24" class="toggle-svg-icon toggle--close">
                                 <path d="M3 5a1 1 0 1 0 0 2h18a1 1 0 1 0 0-2zM2 12a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1M2 18a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1"/>
                             </svg>
                             <!-- close icon -->
-                            <svg width="24" height="24" viewBox="0 0 24 24" class="toggle-svg-icon toggle--close">
+                            <svg width="24" height="24" viewBox="0 0 24 24" class="toggle-svg-icon toggle--open">
                                 <path d="M18.707 6.707a1 1 0 0 0-1.414-1.414L12 10.586 6.707 5.293a1 1 0 0 0-1.414 1.414L10.586 12l-5.293 5.293a1 1 0 1 0 1.414 1.414L12 13.414l5.293 5.293a1 1 0 0 0 1.414-1.414L13.414 12z"/>
                             </svg>
                         </span>
@@ -55,6 +55,7 @@
                         </a>
                     </li>
 
+                    {% if session.get('is_admin') %}
                     <li class="sidebar__item {% if active_page == 'admin' %}active{% endif %}">
                         <a class="sidebar__link" href="/admin" data-tooltip="Admin">
                             <span class="icon">
@@ -67,6 +68,7 @@
                             <span class="text">Admin</span>
                         </a>
                     </li>
+                    {% endif %}
 
                     <li class="sidebar__item item--heading">
                         <h2 class="sidebar__item--heading">Account</h2>
