@@ -1,6 +1,8 @@
 from pathlib import Path
 from werkzeug.utils import secure_filename
 from datetime import datetime
+from io import BytesIO
+import zipfile
 
 import os
 import shutil
@@ -95,6 +97,68 @@ class StorageService:
 
         return True
 
+    def restore_all_items(self, trash_dir_path="Trash"):
+
+        normalized = self.normalize_path(trash_dir_path)
+        if not self.is_trash_path(normalized):
+            raise ValueError("Bulk restore is only allowed in Trash")
+
+        target_dir = self._safe_path(normalized)
+        if not target_dir.exists() or not target_dir.is_dir():
+            return 0
+
+        restored_count = 0
+        for item in target_dir.iterdir():
+            relative = self.normalize_path(item.relative_to(self.storage_root))
+            self.restore_item(relative)
+            restored_count += 1
+
+        return restored_count
+
+    def delete_all_items(self, trash_dir_path="Trash"):
+
+        normalized = self.normalize_path(trash_dir_path)
+        if not self.is_trash_path(normalized):
+            raise ValueError("Bulk delete is only allowed in Trash")
+
+        target_dir = self._safe_path(normalized)
+        if not target_dir.exists() or not target_dir.is_dir():
+            return 0
+
+        deleted_count = 0
+        for item in target_dir.iterdir():
+            relative = self.normalize_path(item.relative_to(self.storage_root))
+            self.permanent_delete(relative)
+            deleted_count += 1
+
+        return deleted_count
+
+    def rename_item(self, relative_path, new_name):
+
+        normalized = self.normalize_path(relative_path)
+        if not normalized:
+            raise ValueError("Cannot rename root")
+
+        if normalized == "Trash":
+            raise ValueError("Trash folder cannot be renamed")
+
+        clean_name = (new_name or "").strip()
+        if not clean_name:
+            raise ValueError("New name is required")
+
+        if any(char in clean_name for char in '<>:"/\\|?*'):
+            raise ValueError("Invalid name")
+
+        source = self._safe_path(normalized)
+        destination = source.with_name(clean_name)
+
+        if destination.exists():
+            raise ValueError("A file or folder with that name already exists")
+
+        source.rename(destination)
+
+        return self.normalize_path(destination.relative_to(self.storage_root))
+
     
     def save_file(self, file, relative_path=""):
 
@@ -166,6 +230,30 @@ class StorageService:
     def get_file_path(self, relative_path):
         
         return self._safe_path(relative_path)
+
+    def build_files_zip(self, relative_paths):
+
+        if not relative_paths:
+            raise ValueError("No files selected")
+
+        buffer = BytesIO()
+
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            for relative_path in relative_paths:
+                normalized = self.normalize_path(relative_path)
+                target = self._safe_path(normalized)
+
+                if not target.exists() or not target.is_file():
+                    continue
+
+                arc_name = Path(normalized).name
+                if arc_name in zip_file.namelist():
+                    arc_name = normalized.replace("/", "_")
+
+                zip_file.write(target, arcname=arc_name)
+
+        buffer.seek(0)
+        return buffer
     
     def normalize_path(self, path):
         return str(path).replace("\\", "/")

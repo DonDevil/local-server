@@ -2,7 +2,6 @@ from flask import Blueprint, jsonify, request, current_app
 from flask import send_file
 from server.auth_utils import login_required
 
-
 from datetime import datetime
 
 files_bp = Blueprint("files", __name__)
@@ -124,9 +123,103 @@ def download_file():
 @files_bp.route("/api/restore",methods=["POST"])
 @login_required
 def restore_item():
-    
-    data = request.json
-    current_app.storage_service.restore_item(data["path"])
+    try:
+        data = request.json
+        current_app.storage_service.restore_item(data["path"])
 
-    return jsonify({"success": True})
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 400
+
+
+@files_bp.route("/api/rename", methods=["POST"])
+@login_required
+def rename_item():
+    try:
+        data = request.json
+        new_path = current_app.storage_service.rename_item(
+            data["path"],
+            data["new_name"]
+        )
+
+        return jsonify({
+            "success": True,
+            "path": new_path
+        })
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 400
+
+
+@files_bp.route("/api/download-multiple", methods=["POST"])
+@login_required
+def download_multiple_files():
+    try:
+        data = request.json or {}
+        paths = data.get("paths", [])
+        zip_buffer = current_app.storage_service.build_files_zip(paths)
+
+        if zip_buffer.getbuffer().nbytes == 0:
+            return jsonify({
+                "success": False,
+                "error": "No valid files selected"
+            }), 400
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"download_{timestamp}.zip"
+
+        return send_file(
+            zip_buffer,
+            mimetype="application/zip",
+            as_attachment=True,
+            download_name=filename
+        )
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 400
+
+
+@files_bp.route("/api/trash/restore-all", methods=["POST"])
+@login_required
+def restore_all_trash_items():
+    try:
+        data = request.json or {}
+        path = data.get("path", "Trash")
+        restored = current_app.storage_service.restore_all_items(path)
+
+        return jsonify({
+            "success": True,
+            "restored": restored
+        })
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 400
+
+
+@files_bp.route("/api/trash/delete-all", methods=["POST"])
+@login_required
+def delete_all_trash_items():
+    try:
+        data = request.json or {}
+        path = data.get("path", "Trash")
+        deleted = current_app.storage_service.delete_all_items(path)
+
+        return jsonify({
+            "success": True,
+            "deleted": deleted
+        })
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 400
 

@@ -1,4 +1,5 @@
 let currentPath = "";
+const selectedFilePaths = new Set();
 
 async function verifySession() {
     const response = await fetch("/auth/me");
@@ -54,12 +55,14 @@ function renderFolders(folders) {
         } else if (isTrashView) {
             actionBtns = `
                 <div class="card-actions">
+                    <button class="card-btn rename-folder-btn" title="Rename">✏️</button>
                     <button class="card-btn restore-folder-btn" title="Restore">↩</button>
                     <button class="card-btn delete-folder-btn" title="Delete permanently">❌</button>
                 </div>`;
         } else {
             actionBtns = `
                 <div class="card-actions">
+                    <button class="card-btn rename-folder-btn" title="Rename">✏️</button>
                     <button class="card-btn delete-folder-btn" title="Move to Trash">🗑️</button>
                 </div>`;
         }
@@ -71,6 +74,29 @@ function renderFolders(folders) {
         `;
 
         div.onclick = () => loadFiles(folder.path);
+
+        const renameBtn = div.querySelector(".rename-folder-btn");
+        if (renameBtn) {
+            renameBtn.onclick = async (e) => {
+                e.stopPropagation();
+                const newName = prompt("Enter new folder name", folder.name);
+                if (!newName || newName.trim() === folder.name) return;
+                if (/[<>:"/\\|?*]/.test(newName.trim())) {
+                    alert("Invalid folder name");
+                    return;
+                }
+                try {
+                    const res = await fetch("/api/rename", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ path: folder.path, new_name: newName.trim() })
+                    });
+                    const data = await res.json();
+                    if (data.success) loadFiles(currentPath);
+                    else alert(data.error || "Rename failed");
+                } catch (err) { console.error(err); }
+            };
+        }
 
         const restoreBtn = div.querySelector(".restore-folder-btn");
         if (restoreBtn) {
@@ -129,15 +155,20 @@ function renderFiles(files) {
 
         let actionBtns = isTrashView
             ? `<div class="card-actions">
+                    <button class="card-btn rename-file-btn" title="Rename">✏️</button>
                     <button class="card-btn restore-btn" title="Restore">↩</button>
                     <button class="card-btn delete-btn" title="Delete permanently">❌</button>
                </div>`
             : `<div class="card-actions">
+                    <button class="card-btn rename-file-btn" title="Rename">✏️</button>
                     <button class="card-btn delete-btn" title="Move to Trash">🗑️</button>
                </div>`;
 
         div.innerHTML = `
             ${actionBtns}
+            <label class="item-check-wrap" title="Select for bulk download" onclick="event.stopPropagation();">
+                <input type="checkbox" class="item-check" data-path="${file.path}">
+            </label>
             <div class="file-icon">${icon}</div>
             <span class="file-name">${file.name}</span>
             <span class="file-size">${sizeMB} MB</span>
@@ -163,6 +194,31 @@ function renderFiles(files) {
             };
         }
 
+        const renameBtn = div.querySelector(".rename-file-btn");
+        if (renameBtn) {
+            renameBtn.onclick = async (e) => {
+                e.stopPropagation();
+                const newName = prompt("Enter new file name", file.name);
+                if (!newName || newName.trim() === file.name) return;
+                if (/[<>:"/\\|?*]/.test(newName.trim())) {
+                    alert("Invalid file name");
+                    return;
+                }
+                try {
+                    const res = await fetch("/api/rename", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ path: file.path, new_name: newName.trim() })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        selectedFilePaths.delete(file.path);
+                        loadFiles(currentPath);
+                    } else alert(data.error || "Rename failed");
+                } catch (err) { console.error(err); }
+            };
+        }
+
         div.querySelector(".delete-btn").onclick = async (e) => {
             e.stopPropagation();
             const msg = isTrashView
@@ -176,13 +232,42 @@ function renderFiles(files) {
                     body: JSON.stringify({ path: file.path })
                 });
                 const data = await res.json();
-                if (data.success) loadFiles(currentPath);
+                if (data.success) {
+                    selectedFilePaths.delete(file.path);
+                    loadFiles(currentPath);
+                }
                 else alert(data.error);
             } catch (err) { console.error(err); }
         };
 
+        const checkbox = div.querySelector(".item-check");
+        checkbox.checked = selectedFilePaths.has(file.path);
+        checkbox.onchange = (e) => {
+            const path = e.target.dataset.path;
+            if (e.target.checked) selectedFilePaths.add(path);
+            else selectedFilePaths.delete(path);
+            updateTopbarActions();
+        };
+
         container.appendChild(div);
     });
+}
+
+function updateTopbarActions() {
+    const isTrashView = currentPath === "Trash" || currentPath.startsWith("Trash/");
+    const downloadSelectedBtn = document.getElementById("download-selected-btn");
+    const restoreAllBtn = document.getElementById("restore-all-btn");
+    const deleteAllBtn = document.getElementById("delete-all-btn");
+
+    const selectionCount = selectedFilePaths.size;
+    downloadSelectedBtn.style.display = isTrashView ? "none" : "inline-flex";
+    downloadSelectedBtn.disabled = selectionCount === 0;
+    downloadSelectedBtn.textContent = selectionCount > 0
+        ? `Download Selected (${selectionCount})`
+        : "Download Selected";
+
+    restoreAllBtn.style.display = isTrashView ? "inline-flex" : "none";
+    deleteAllBtn.style.display = isTrashView ? "inline-flex" : "none";
 }
 
 function renderBreadcrumbs(path) {
@@ -219,20 +304,96 @@ function renderBreadcrumbs(path) {
 
 async function loadFiles(path = "") {
     try {
+        const previousPath = currentPath;
         const response = await fetch(`/api/files?path=${encodeURIComponent(path)}`);
         if (response.status === 401) { window.location = "/"; return; }
 
         const data = await response.json();
         currentPath = data.current_path;
 
+        if (previousPath !== currentPath) {
+            selectedFilePaths.clear();
+        }
+
         renderBreadcrumbs(currentPath);
         renderFolders(data.folders);
         renderFiles(data.files);
+        updateTopbarActions();
 
         // show/hide empty state
         const isEmpty = data.folders.length === 0 && data.files.length === 0;
         document.getElementById("empty-state").style.display = isEmpty ? "flex" : "none";
 
+    } catch (err) { console.error(err); }
+}
+
+async function downloadSelectedFiles() {
+    if (selectedFilePaths.size === 0) {
+        alert("Select files first");
+        return;
+    }
+
+    try {
+        const res = await fetch("/api/download-multiple", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paths: Array.from(selectedFilePaths) })
+        });
+
+        if (!res.ok) {
+            const errData = await res.json();
+            alert(errData.error || "Failed to download selected files");
+            return;
+        }
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "selected_files.zip";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+    } catch (err) {
+        console.error(err);
+        alert("Failed to download selected files");
+    }
+}
+
+async function restoreAllFromTrash() {
+    if (!confirm("Restore all items in this Trash folder?")) return;
+    try {
+        const res = await fetch("/api/trash/restore-all", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: currentPath })
+        });
+        const data = await res.json();
+        if (data.success) {
+            selectedFilePaths.clear();
+            loadFiles(currentPath);
+        } else {
+            alert(data.error || "Restore all failed");
+        }
+    } catch (err) { console.error(err); }
+}
+
+async function deleteAllFromTrash() {
+    if (!confirm("Permanently delete all items in this Trash folder?")) return;
+    try {
+        const res = await fetch("/api/trash/delete-all", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: currentPath })
+        });
+        const data = await res.json();
+        if (data.success) {
+            selectedFilePaths.clear();
+            loadFiles(currentPath);
+        } else {
+            alert(data.error || "Delete all failed");
+        }
     } catch (err) { console.error(err); }
 }
 
@@ -285,6 +446,9 @@ document.getElementById("back-btn").onclick = () => {
 document.getElementById("refresh-btn").onclick = () => loadFiles(currentPath);
 document.getElementById("upload-btn").onclick = uploadFile;
 document.getElementById("create-folder-btn").onclick = createFolder;
+document.getElementById("download-selected-btn").onclick = downloadSelectedFiles;
+document.getElementById("restore-all-btn").onclick = restoreAllFromTrash;
+document.getElementById("delete-all-btn").onclick = deleteAllFromTrash;
 
 // Update file label when file is chosen
 document.getElementById("file-input").addEventListener("change", (e) => {

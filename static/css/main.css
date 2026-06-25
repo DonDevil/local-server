@@ -69,6 +69,11 @@
     color: #ffffff;
 }
 
+.icon-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 /* ── SECTION HEADERS ── */
 .section-header {
     padding: 20px 28px 10px;
@@ -179,6 +184,36 @@
 .folder-item:hover .card-actions,
 .file-item:hover .card-actions {
     opacity: 1;
+}
+
+.item-check-wrap {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: opacity 0.2s, background 0.2s;
+}
+
+.file-item:hover .item-check-wrap {
+    opacity: 1;
+}
+
+.item-check-wrap:has(.item-check:checked) {
+    opacity: 1;
+    background: rgba(35, 162, 246, 0.45);
+}
+
+.item-check {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
 }
 
 .card-btn {
