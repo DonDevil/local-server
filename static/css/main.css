@@ -1,0 +1,421 @@
+/* ── RESET & BASE ── */
+* {
+    box-sizing: border-box;
+}
+
+/* ── PAGE CONTENT AREA ── */
+.page-content {
+    background-color: #1a1a1a;
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background-color: rgba(255, 255, 255, 0.03);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+}
+
+.breadcrumbs-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#breadcrumbs {
+    flex: 1;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.breadcrumb {
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.breadcrumb:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* ── ICON BUTTONS (back, refresh) ── */
+.icon-btn {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+}
+
+/* ── SECTION HEADERS ── */
+.section-header {
+    padding: 20px 28px 10px;
+}
+
+.section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.35);
+}
+
+/* ── GRID ── */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    padding: 4px 28px 8px;
+}
+
+/* ── FOLDER CARDS ── */
+.folder-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 18px 14px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    text-align: center;
+}
+
+.folder-item:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+}
+
+.folder-icon {
+    font-size: 36px;
+    line-height: 1;
+}
+
+.folder-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    word-break: break-word;
+    width: 100%;
+}
+
+/* ── FILE CARDS ── */
+.file-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 18px 14px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    text-align: center;
+}
+
+.file-item:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+}
+
+.file-icon {
+    font-size: 36px;
+    line-height: 1;
+}
+
+.file-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    word-break: break-word;
+    width: 100%;
+}
+
+.file-size {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.35);
+}
+
+/* ── CARD ACTION BUTTONS (delete, restore) ── */
+.card-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.folder-item:hover .card-actions,
+.file-item:hover .card-actions {
+    opacity: 1;
+}
+
+.card-btn {
+    background: rgba(0, 0, 0, 0.45);
+    border: none;
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.card-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.protected-btn {
+    background: rgba(0, 0, 0, 0.45);
+    border: none;
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.folder-item:hover .protected-btn {
+    opacity: 1;
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 60px 20px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.empty-state p {
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.4);
+    margin: 0;
+}
+
+.empty-state span {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.25);
+}
+
+/* ── FLOATING ACTION BUTTON ── */
+.fab-container {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    z-index: 100;
+}
+
+.fab-main {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1845ad, #23a2f6);
+    border: none;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(35, 162, 246, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    flex-shrink: 0;
+}
+
+.fab-main:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 28px rgba(35, 162, 246, 0.55);
+}
+
+/* FAB action buttons (upload / new folder) */
+.fab-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.fab-container.open .fab-actions {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+}
+
+.fab-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(30, 30, 30, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 30px;
+    padding: 10px 18px 10px 14px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+}
+
+.fab-action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+/* FAB panels (upload / new folder forms) */
+.fab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    background: rgba(25, 25, 35, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 20px;
+    width: 280px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    backdrop-filter: blur(16px);
+}
+
+.fab-panel.visible {
+    display: flex;
+}
+
+.fab-panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+/* file drop zone */
+.file-drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 13px;
+    text-align: center;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.file-drop-zone:hover {
+    border-color: #23a2f6;
+    background: rgba(35, 162, 246, 0.06);
+    color: #23a2f6;
+}
+
+.file-drop-zone input[type="file"] {
+    display: none;
+}
+
+.panel-input {
+    width: 100%;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 0 12px;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.panel-input:focus {
+    border-color: #23a2f6;
+}
+
+.panel-input::placeholder {
+    color: rgba(255, 255, 255, 0.25);
+}
+
+.panel-btn {
+    width: 100%;
+    padding: 11px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.upload-confirm {
+    background: linear-gradient(135deg, #1845ad, #23a2f6);
+    color: #fff;
+}
+
+.folder-confirm {
+    background: rgba(196, 25, 59, 0.85);
+    color: #fff;
+}
+
+.panel-btn:hover {
+    opacity: 0.88;
+}

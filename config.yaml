@@ -1,0 +1,27 @@
+server:
+  host: 0.0.0.0
+  port: 5500
+  debug: true
+
+database:
+  path: data/users.db
+
+security:
+  secret_key: "4e027df978f32d9ed0b7ac2bdfd4e09d427e05f8e2e3352a7cd64d7cb24fb89b"
+
+storage:
+  root: E:/Storage
+
+  system_folder:
+    - Trash
+  
+  reserved_names:
+    - Trash
+    - CON
+    - PRN
+    - AUX
+    - NUL
+
+features:
+  trash_enabled: true
+  restore_enable: true

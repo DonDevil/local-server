@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>DNAK Storage System</title>
+        <link rel="preconnect" href="https://fonts.gstatic.com">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="/static/css/login.css">
+    </head>
+    <body>
+        <div class="background">
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+
+        <form id="login-form">
+            <div class="login-left">
+                <dotlottie-wc
+                    src="https://lottie.host/c64901a0-e2a5-4923-90be-5239d873536f/liaEYYqsGq.lottie"
+                    autoplay loop>
+                </dotlottie-wc>
+            </div>
+
+            <div class="login-right">
+                <h3>Login Here</h3>
+
+                <label for="username">Username</label>
+                <input type="text" placeholder="Username or Email" id="username">
+
+                <label for="password">Password</label>
+                <input type="password" placeholder="Password" id="password">
+
+                <button type="submit" id="login-btn">Log In</button>
+                <p id="error-message"></p>
+
+                <div class="social">
+                    <div class="go"><i class="fab fa-google"></i> Google</div>
+                    <div class="sg"><i class="fas fa-sign-in-alt"></i> Sign In</div>
+                </div>
+            </div>
+        </form>
+        <div id="success-overlay">
+            <dotlottie-wc
+                id="success-lottie"
+                src="https://lottie.host/8895f58c-82ce-47ce-b360-cf281c994946/M3JiRH5Wh9.lottie"
+                autoplay >
+            </dotlottie-wc>
+        </div>
+        <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.9.14/dist/dotlottie-wc.js" type="module"></script>
+        <script src="/static/js/login.js"></script>
+    </body>
+</html>
