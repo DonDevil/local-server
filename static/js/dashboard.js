@@ -33,7 +33,7 @@ function getFileIcon(filename) {
 
 function renderFolders(folders) {
 
-    folder = folders.filter(f => f.name !== "Trash");
+    const visibleFolders = folders.filter(f => f.name !== "Trash");
 
     const container = document.getElementById("folder-list");
     container.innerHTML = "";
@@ -41,7 +41,7 @@ function renderFolders(folders) {
     const isTrashView = currentPath === "Trash" || currentPath.startsWith("Trash/");
     const protectedFolders = ["Trash"];
 
-    folders.forEach(folder => {
+    visibleFolders.forEach(folder => {
         const div = document.createElement("div");
         div.className = "folder-item";
 

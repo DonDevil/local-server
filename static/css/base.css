@@ -33,8 +33,6 @@ input[type="checkbox"] {
 body {
     box-sizing: border-box;
     display: flex;
-    place-content: row;
-    margin: 10px;
     min-block-size: 100vh;
     font-family: "Poppins", sans-serif;
     background: linear-gradient(32deg, hsl(193 6 76), hsl(196 9 69) 50%);
@@ -71,15 +69,9 @@ body {
     top: 0;
 }
 
-/* When sidebar is expanded */
-.vertical-sidebar:has(:checked) ~ .page-content {
-    margin-left: var(--expanded);
-}
-
-/* When sidebar is collapsed */
-.vertical-sidebar:has(:not(:checked)) ~ .page-content {
-    margin-left: var(--collapsed);
-}
+/* Sidebar width is handled by nav's flex-basis transition (see below).
+   .page-content uses flex: 1 and fills the remaining row space automatically,
+   so no margin-left is needed here — adding one would fight with flex: 1. */
 
 nav {
     background: var(--bg--primary);
@@ -107,7 +99,6 @@ nav {
     flex: 1;
     padding: 24px;
     overflow-y: auto;
-    transition: margin-left 300ms ease-out;
 }
 
 header {

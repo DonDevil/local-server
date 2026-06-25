@@ -13,7 +13,7 @@ main_bp = Blueprint("main", __name__)
 @main_bp.route("/")
 def login():
     if "user_id" in session:
-        return redirect("/dashboard")
+        return redirect("/home")
     return render_template("login.html")
 
 @main_bp.route("/dashboard")

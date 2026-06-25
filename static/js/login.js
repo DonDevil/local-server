@@ -24,7 +24,7 @@ async function login() {
         const data = await response.json();
 
         if (data.success) {
-            showSuccessAndRedirect('/dashboard');
+            showSuccessAndRedirect('/home');
         } else {
             errorElement.textContent = data.error;
         }
