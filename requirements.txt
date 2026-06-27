@@ -1,0 +1,4 @@
+waitress
+bcrypt
+flask
+pyyaml
